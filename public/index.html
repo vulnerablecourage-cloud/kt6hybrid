@@ -1,0 +1,1059 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KT6 Hybrid 體能練習賽 (2027.01.02) | 報名及教練管理系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for .xlsx Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            vctCyan: '#00e5ff',
+            vctDark: '#090d16',
+            vctCard: '#111827',
+            vctBorder: '#1f2937'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@600;700&display=swap');
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #090d16;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Oswald', 'Noto Sans TC', sans-serif;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
+    }
+    .cyan-text-glow {
+      text-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-vctCyan selection:text-gray-950">
+
+  <!-- Toast Notification Host -->
+  <div id="toastHost" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-[#090d16]/90 backdrop-blur-md border-b border-gray-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button type="button" onclick="switchView('register')" class="flex items-center gap-3 text-left">
+        <div class="w-10 h-10 rounded-xl bg-vctCyan/20 border border-vctCyan flex items-center justify-center font-display font-bold text-vctCyan text-lg">
+          KT6
+        </div>
+        <div>
+          <div class="font-display font-bold text-white tracking-wider text-base sm:text-lg">KT6 Hybrid 體能練習賽</div>
+          <div class="text-xs text-vctCyan font-semibold">2027.01.02 (SAT)</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="tabRegBtn" onclick="switchView('register')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-vctCyan text-gray-950 transition shadow-lg">
+          <i class="fa-solid fa-file-signature mr-1"></i>參賽者報名表
+        </button>
+        <button type="button" id="tabAdminBtn" onclick="switchView('admin')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-user-shield text-vctCyan"></i>
+          <span>教練後台管理</span>
+          <span id="adminBadgeCount" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-400 text-gray-950 font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== VIEW 1: REGISTRATION FORM ==================== -->
+  <main id="registerView" class="flex-1">
+    <!-- Hero Heading Section -->
+    <section class="relative overflow-hidden border-b border-gray-800 bg-gradient-to-b from-[#0f172a] to-[#090d16]">
+      <div class="max-w-6xl mx-auto px-4 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Athletic Visual Card -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-sm rounded-2xl overflow-hidden border-2 border-vctCyan/70 cyan-glow bg-gray-900">
+            <img
+              src="DSC_0037_3.jpg"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x800/111827/00e5ff?text=KT6+HYBRID+2027';"
+              alt="KT6 Hybrid 體能練習賽 標題圖片"
+              class="w-full h-[420px] object-cover object-top"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent flex flex-col justify-end p-5">
+              <span class="inline-block w-fit px-2.5 py-1 rounded bg-vctCyan text-gray-950 font-extrabold text-xs tracking-wider mb-2">
+                VC TRAINING • VULNERABLE COURAGE
+              </span>
+              <h2 class="font-display text-3xl font-black text-white leading-tight tracking-wide">
+                KT6 HYBRID<br><span class="text-vctCyan cyan-text-glow">體能練習賽</span>
+              </h2>
+              <p class="text-xs text-gray-300 mt-2 font-medium leading-relaxed">
+                2027年1月2日 (星期六) 5:00至9:00 (4:00開始登記)<br>
+                觀塘海濱一號活動場地 (Kwun Tong Aquat beat 01)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Details & Pricing -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vctCyan/10 border border-vctCyan/40 text-vctCyan text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-vctCyan animate-ping"></span>
+            <span>HYROX 前最後實戰模擬賽 • 6KM 跑步 + 6 大體能關卡</span>
+          </div>
+
+          <div>
+            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+              KT6 Hybrid <span class="text-vctCyan">體能練習賽</span>
+            </h1>
+            <p class="text-vctCyan font-bold text-sm sm:text-base mt-2">
+              2027年1月2日 (星期六) 5:00至9:00 (4:00開始登記) ｜ 觀塘海濱一號活動場地
+            </p>
+          </div>
+
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+            專為備戰 HYROX 及熱愛高強度街頭體能挑戰者而設！全場共設 <strong class="text-white">6 項體能關卡</strong>，每關之間配合 <strong class="text-white">1 公里跑步（合共 6 公里）</strong>。請選擇 <strong class="text-vctCyan">雙人組</strong> 或 <strong class="text-vctCyan">四人組別（每組至少一位女參賽者）</strong> 組隊出戰！
+          </p>
+
+          <!-- Pricing Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="p-4 rounded-2xl bg-gray-900/90 border border-vctCyan/50">
+              <div class="text-xs font-bold text-vctCyan uppercase">雙人組 (男雙 / 女雙 / 混雙)</div>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-2xl font-black text-white">HK$660</span>
+                <span class="text-xs text-amber-400 font-bold">早鳥優惠</span>
+                <span class="text-xs text-gray-400">/ 正價 HK$760</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-1">每隊 2 人合力完成 6km 跑步及 6 個 Station</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gray-900/90 border border-purple-500/50">
+              <div class="text-xs font-bold text-purple-400 uppercase">四人組別：每組至少一位女參賽者</div>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-2xl font-black text-white">HK$1,100</span>
+                <span class="text-xs text-amber-400 font-bold">早鳥優惠</span>
+                <span class="text-xs text-gray-400">/ 正價 HK$1,400</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-1">每隊 4 人（至少 1 位女性）接力及分工合作完成 6 個 Station</p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="#registrationFormSection" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-vctCyan text-gray-950 font-black text-sm sm:text-base hover:brightness-110 transition cyan-glow">
+              <i class="fa-solid fa-bolt mr-2"></i>立即填寫隊伍報名表 ↓
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Stations Cards (Simplified Bilingual Names Only) -->
+    <section class="max-w-6xl mx-auto px-4 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">KT6 六大體能關卡 (6 STATIONS)</h2>
+          <p class="text-xs sm:text-sm text-amber-400 font-semibold mt-1">
+            ※ 重要規則：男女混合組（混雙 / 四人組別）的比賽要求與男雙組（Male Doubles）完全相同。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 1</div>
+          <div class="text-lg font-black text-white mt-1">100米波比跳前進</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Burpees 100M</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 2</div>
+          <div class="text-lg font-black text-white mt-1">300米農夫行走</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Farmer Carry 300M</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 3</div>
+          <div class="text-lg font-black text-white mt-1">100米雪橇推拉</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Sled Push / Pull 100M</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 4</div>
+          <div class="text-lg font-black text-white mt-1">跳箱</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Box Jump</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 5</div>
+          <div class="text-lg font-black text-white mt-1">沙袋胸前推傳</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Sand Bag Chest Throw Pass</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800 hover:border-vctCyan/40 transition">
+          <div class="text-xs font-bold text-vctCyan">STATION 6</div>
+          <div class="text-lg font-black text-white mt-1">負重仰臥起坐</div>
+          <div class="text-sm font-bold text-gray-300 mt-0.5">Weight Sit-Up</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration Form Section -->
+    <section id="registrationFormSection" class="max-w-4xl mx-auto px-4 pb-16 scroll-mt-20">
+      <form id="raceRegForm" class="bg-vctCard border border-gray-800 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
+        <div class="border-b border-gray-800 pb-4">
+          <h2 class="text-2xl font-black text-white">隊伍網上報名表</h2>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1">
+            填妥所有參賽者資料後，系統將根據 <strong class="text-gray-200">2027年1月2日</strong> 比賽當日年齡即時計算所屬年齡組別。
+          </p>
+        </div>
+
+        <!-- Step 1: Category & Tier -->
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-vctCyan flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-vctCyan text-gray-950 text-xs font-black flex items-center justify-center">1</span>
+            選擇參賽組別及收費方案
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="divisionSelect" class="block text-xs font-bold text-gray-300 mb-1.5">參賽組別 *</label>
+              <select id="divisionSelect" required onchange="handleCategoryChange()" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none">
+                <option value="doubles_men">雙人組 - 男子雙人 (Men's Doubles)</option>
+                <option value="doubles_women">雙人組 - 女子雙人 (Women's Doubles)</option>
+                <option value="doubles_mixed">雙人組 - 男女混合雙人 (Mixed Doubles)</option>
+                <option value="team4">四人組別（每組至少一位女參賽者）</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="priceTierSelect" class="block text-xs font-bold text-gray-300 mb-1.5">報名收費階段 *</label>
+              <select id="priceTierSelect" required onchange="updateFeeSummary()" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none">
+                <option value="early">早鳥優惠價 (Early Bird)</option>
+                <option value="regular">正價報名 (Regular Price)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="teamNameInput" class="block text-xs font-bold text-gray-300 mb-1.5">隊伍名稱 (Team Name) *</label>
+              <input type="text" id="teamNameInput" required placeholder="例如：VCT 勇氣小隊" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none" />
+            </div>
+            <div>
+              <label for="contactPhoneInput" class="block text-xs font-bold text-gray-300 mb-1.5">聯絡人 WhatsApp 電話 *</label>
+              <input type="tel" id="contactPhoneInput" required placeholder="例如：91234567" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Dynamic Standard Banner -->
+          <div id="selectedStandardBanner" class="p-3.5 rounded-xl bg-vctCyan/10 border border-vctCyan/30 text-xs text-gray-200">
+            目前所選組別：<strong class="text-vctCyan">雙人組 - 男子雙人（執行男組標準）</strong>
+          </div>
+        </div>
+
+        <!-- Step 2: Athletes Details & Real-Time Age Group Calculation -->
+        <div class="space-y-4 pt-2 border-t border-gray-800">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-vctCyan flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-vctCyan text-gray-950 text-xs font-black flex items-center justify-center">2</span>
+              參賽者個人資料（填妥所有隊員資料後即時計出年齡組別）
+            </h3>
+          </div>
+
+          <div id="athletesContainer" class="space-y-4"></div>
+
+          <!-- Real-Time Age Group Calculation & Mandatory Consent Box -->
+          <div id="ageGroupResultCard" class="p-4 sm:p-5 rounded-2xl bg-gray-900/95 border-2 border-gray-700 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">系統即時計算隊伍年齡組別（以 2027年1月2日 比賽當日計算）</div>
+                <div id="calculatedAgeGroupDisplay" class="text-xl sm:text-2xl font-black text-amber-400 mt-1">
+                  請先填妥所有參賽者姓名及出生日期
+                </div>
+                <div id="calculatedAgeDetailDisplay" class="text-xs text-gray-400 mt-1">
+                  年齡組別劃分：（18至29歲）、（30至44歲）、（45至55歲）、（55歲以上）
+                </div>
+              </div>
+              <div id="ageBadgePill" class="hidden px-4 py-2 rounded-xl bg-vctCyan/20 border border-vctCyan text-vctCyan font-black text-sm text-center shrink-0">
+                已鎖定年齡組別
+              </div>
+            </div>
+
+            <!-- Mandatory Checkbox (revealed once all athletes' details are entered) -->
+            <div id="ageConsentWrapper" class="mt-4 pt-4 border-t border-gray-800 hidden">
+              <label class="flex items-start gap-3 cursor-pointer select-none p-3 rounded-xl bg-vctCyan/5 border border-vctCyan/30 hover:bg-vctCyan/10 transition">
+                <input type="checkbox" id="ageGroupConsentCheckbox" required class="mt-1 w-5 h-5 rounded border-gray-600 text-vctCyan focus:ring-vctCyan bg-gray-800 shrink-0" />
+                <span class="text-xs sm:text-sm text-gray-100 leading-relaxed">
+                  本人已閱悉並同意以上系統計算之年齡組別 <strong id="consentGroupText" class="text-vctCyan underline"></strong>，並確認所有參賽者資料準確無誤。 *
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment & Receipt Upload -->
+        <div class="space-y-4 pt-2 border-t border-gray-800">
+          <h3 class="text-base font-bold text-vctCyan flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-vctCyan text-gray-950 text-xs font-black flex items-center justify-center">3</span>
+            繳交報名費及上傳付款截圖
+          </h3>
+
+          <div class="p-4 rounded-2xl bg-gray-900 border border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-gray-400">應繳報名費總額</div>
+              <div id="totalFeeDisplay" class="text-3xl font-black text-vctCyan">HK$660</div>
+              <div id="feeBreakdownDisplay" class="text-xs text-gray-400 mt-0.5">雙人組 - 男子雙人 • 早鳥優惠價</div>
+            </div>
+            <div class="text-xs text-gray-300 bg-gray-800/80 p-3 rounded-xl border border-gray-700">
+              <div class="font-bold text-white mb-0.5">轉數快 FPS / PayMe 收款資料：</div>
+              <div>收款帳戶：<strong>VC Training (Vulnerable Courage)</strong></div>
+              <div>請於轉帳備註填寫「<strong>KT6 + 隊伍名稱</strong>」並上傳截圖</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="paymentMethodSelect" class="block text-xs font-bold text-gray-300 mb-1.5">付款方式 *</label>
+              <select id="paymentMethodSelect" required class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none">
+                <option value="FPS 轉數快">FPS 轉數快</option>
+                <option value="PayMe">PayMe</option>
+                <option value="銀行轉帳">銀行轉帳 (Bank Transfer)</option>
+              </select>
+            </div>
+            <div>
+              <label for="paymentRefInput" class="block text-xs font-bold text-gray-300 mb-1.5">交易參考編號 / 轉帳人名稱 *</label>
+              <input type="text" id="paymentRefInput" required placeholder="例如：FPS Ref #123456 / Chan Tai Man" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-3.5 py-3 text-sm text-white focus:border-vctCyan focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="receiptFileInput" class="block text-xs font-bold text-gray-300 mb-1.5">上傳付款成功截圖 *（支援 JPG / PNG）</label>
+            <input type="file" id="receiptFileInput" accept="image/*" required onchange="handleReceiptPreview(event)" class="w-full text-xs text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-vctCyan file:text-gray-950 hover:file:brightness-110 bg-gray-900 border border-gray-700 rounded-xl p-2" />
+            <div id="receiptPreviewBox" class="hidden mt-3 p-3 rounded-xl bg-gray-900 border border-gray-700 flex items-center gap-4">
+              <img id="receiptPreviewImg" src="" alt="付款截圖預覽" class="w-20 h-20 object-cover rounded-lg border border-gray-600" />
+              <div class="text-xs text-gray-300">
+                <div class="font-bold text-emerald-400">✓ 已成功載入付款截圖</div>
+                <div class="text-gray-400 mt-0.5">提交後教練可於後台直接檢視並核實收款。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-vctCyan text-gray-950 font-black text-base sm:text-lg hover:brightness-110 transition cyan-glow">
+          <i class="fa-solid fa-paper-plane mr-2"></i>確認提交 KT6 Hybrid 體能練習賽 隊伍報名表
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: COACH ADMIN BACKEND ==================== -->
+  <section id="adminView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    <!-- Login Gate (Password Hidden) -->
+    <div id="adminLoginBox" class="max-w-md mx-auto my-12 p-6 sm:p-8 rounded-3xl bg-vctCard border border-gray-800 shadow-2xl text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-vctCyan/20 border border-vctCyan text-vctCyan flex items-center justify-center mx-auto font-display font-black text-2xl">
+        VCT
+      </div>
+      <div>
+        <h2 class="text-2xl font-black text-white">教練後台管理系統登入</h2>
+        <p class="text-xs text-gray-400 mt-1">請輸入教練專屬密碼以查閱報名統計、付款截圖及匯出 Excel</p>
+      </div>
+      <input type="password" id="adminPasswordInput" autocomplete="off" placeholder="請輸入教練後台密碼" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full rounded-xl bg-gray-900 border border-gray-700 px-4 py-3 text-center text-white focus:border-vctCyan focus:outline-none" />
+      <button type="button" onclick="verifyAdminLogin()" class="w-full py-3 rounded-xl bg-vctCyan text-gray-950 font-black text-sm hover:brightness-110 transition">
+        登入後台
+      </button>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-5">
+        <div>
+          <h2 class="text-2xl font-black text-white">KT6 Hybrid 體能練習賽 教練報名與計時管理後台</h2>
+          <p class="text-xs text-gray-400 mt-1">比賽日期：2027年1月2日 5:00至9:00 (4:00開始登記) ｜ 觀塘海濱一號活動場地</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportRaceExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-gray-950 font-black text-xs sm:text-sm hover:brightness-110 transition flex items-center gap-1.5 shadow-lg">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>匯出當日登記及計時 Excel (.xlsx)</span>
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2.5 rounded-xl bg-gray-800 text-gray-300 font-bold text-xs border border-gray-700 hover:bg-gray-700">
+            登出
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800">
+          <div class="text-xs text-gray-400 font-bold">總報名隊伍</div>
+          <div id="statTotalTeams" class="text-2xl sm:text-3xl font-black text-white mt-1">0 隊</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800">
+          <div class="text-xs text-gray-400 font-bold">總參賽選手人數</div>
+          <div id="statTotalAthletes" class="text-2xl sm:text-3xl font-black text-vctCyan mt-1">0 人</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800">
+          <div class="text-xs text-gray-400 font-bold">已核實收款隊伍</div>
+          <div id="statVerifiedCount" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0 / 0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-vctCard border border-gray-800">
+          <div class="text-xs text-gray-400 font-bold">累計報名費總額</div>
+          <div id="statTotalRevenue" class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">HK$0</div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="搜尋編號、隊伍名稱、參賽者姓名或電話..." class="flex-1 rounded-xl bg-vctCard border border-gray-800 px-4 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none" />
+        <select id="adminDivisionFilter" onchange="renderAdminTable()" class="rounded-xl bg-vctCard border border-gray-800 px-4 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none">
+          <option value="all">全部參賽組別</option>
+          <option value="doubles">僅顯示雙人組</option>
+          <option value="team4">僅顯示四人組別</option>
+        </select>
+        <select id="adminAgeGroupFilter" onchange="renderAdminTable()" class="rounded-xl bg-vctCard border border-gray-800 px-4 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none">
+          <option value="all">全部年齡組別</option>
+          <option value="（18至29歲）">（18至29歲）</option>
+          <option value="（30至44歲）">（30至44歲）</option>
+          <option value="（45至55歲）">（45至55歲）</option>
+          <option value="（55歲以上）">（55歲以上）</option>
+        </select>
+      </div>
+
+      <!-- Registrations Table -->
+      <div class="overflow-x-auto rounded-2xl border border-gray-800 bg-vctCard">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-gray-900/90 text-gray-400 border-b border-gray-800">
+              <th class="p-3.5 font-bold">編號 / 波次</th>
+              <th class="p-3.5 font-bold">隊伍及組別</th>
+              <th class="p-3.5 font-bold">年齡組別 (2027.01.02)</th>
+              <th class="p-3.5 font-bold">參賽者個人資料</th>
+              <th class="p-3.5 font-bold">已交費用及截圖</th>
+              <th class="p-3.5 font-bold text-right">核數操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y divide-gray-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirmation / Receipt Preview Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="max-w-lg w-full rounded-3xl bg-vctCard border border-vctCyan/60 p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    const RACE_DATE = new Date('2027-01-02T17:00:00');
+    const STORAGE_KEY = 'kt6_hybrid_2027_registrations_v4';
+    const ADMIN_PASS = '66061100Gas';
+
+    const DIVISION_META = {
+      doubles_men:   { label: '雙人組 - 男子雙人', size: 2, early: 660, regular: 760, standard: '雙人組 - 男子雙人（執行男組標準）' },
+      doubles_women: { label: '雙人組 - 女子雙人', size: 2, early: 660, regular: 760, standard: '雙人組 - 女子雙人（執行女組標準）' },
+      doubles_mixed: { label: '雙人組 - 男女混合雙人', size: 2, early: 660, regular: 760, standard: '雙人組 - 男女混合雙人（執行男組標準）' },
+      team4:         { label: '四人組別（每組至少一位女參賽者）', size: 4, early: 1100, regular: 1400, standard: '四人組別：每組至少一位女參賽者（執行男組標準）' }
+    };
+
+    let currentReceiptBase64 = '';
+    let currentCalculatedGroup = '';
+
+    function showToast(msg, type = 'success') {
+      const host = document.getElementById('toastHost');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300 ${
+        type === 'error'
+          ? 'bg-red-950/95 border-red-500 text-red-100'
+          : 'bg-gray-900/95 border-vctCyan text-white'
+      }`;
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getRegistrations() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          // fallback to sample
+        }
+      }
+      const sample = [
+        {
+          id: 'KT-001',
+          heat: 'Heat 1 (17:00)',
+          teamName: 'VCT 脆弱的勇氣一隊',
+          divisionKey: 'doubles_mixed',
+          divisionLabel: DIVISION_META.doubles_mixed.label,
+          priceTier: '早鳥優惠價',
+          fee: 660,
+          contactPhone: '98765432',
+          ageGroup: '（30至44歲）',
+          ageDetail: '全隊平均年齡 33 歲（各隊員比賽當日年齡：34歲、32歲）',
+          ageConsentConfirmed: true,
+          athletes: [
+            { role: '隊長 / 參賽者 1', name: 'Chan Tai Man', gender: '男', dob: '1992-05-10', age: 34 },
+            { role: '參賽者 2', name: 'Wong Siu Ming', gender: '女', dob: '1994-08-20', age: 32 }
+          ],
+          paymentMethod: 'FPS 轉數快',
+          paymentRef: 'FPS-889921',
+          receiptImg: '',
+          verified: true,
+          createdAt: '2026-12-02 20:15'
+        }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+      return sample;
+    }
+
+    function saveRegistrations(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateBadgeCount();
+    }
+
+    function updateBadgeCount() {
+      const list = getRegistrations();
+      document.getElementById('adminBadgeCount').textContent = list.length;
+    }
+
+    // Calculate exact age on 2027-01-02
+    function calcAgeOnRaceDay(dobStr) {
+      if (!dobStr) return null;
+      const parts = dobStr.split('-');
+      if (parts.length !== 3) return null;
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const dob = new Date(year, month, day);
+      if (isNaN(dob.getTime())) return null;
+
+      let age = RACE_DATE.getFullYear() - dob.getFullYear();
+      const m = RACE_DATE.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && RACE_DATE.getDate() < dob.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    // Determine age bracket: （18至29歲），（30至44歲），（45至55歲），（55歲以上）
+    function determineAgeBracket(avgAge) {
+      if (avgAge < 18) return '未滿18歲（不符合參賽資格）';
+      if (avgAge <= 29) return '（18至29歲）';
+      if (avgAge <= 44) return '（30至44歲）';
+      if (avgAge <= 55) return '（45至55歲）';
+      return '（55歲以上）';
+    }
+
+    function renderAthleteInputs() {
+      const divKey = document.getElementById('divisionSelect').value;
+      const size = DIVISION_META[divKey].size;
+      const container = document.getElementById('athletesContainer');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= size; i++) {
+        const title = i === 1 ? '隊長 / 參賽者 1' : `參賽者 ${i}`;
+        let defaultGender = '男';
+        if (divKey.includes('women')) defaultGender = '女';
+        else if (divKey === 'doubles_mixed') defaultGender = i === 1 ? '男' : '女';
+        else if (divKey === 'team4') defaultGender = i === 4 ? '女' : '男';
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-gray-900/80 border border-gray-800 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-vctCyan uppercase tracking-wider">${title}</span>
+            <span id="athleteAgeBadge_${i}" class="text-xs font-bold text-gray-400">請輸入出生日期</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="athleteName_${i}" class="block text-[11px] font-bold text-gray-400 mb-1">中/英文全名 *</label>
+              <input type="text" id="athleteName_${i}" required oninput="recalculateTeamAgeGroup()" placeholder="如證件所示姓名" class="w-full rounded-xl bg-gray-950 border border-gray-700 px-3 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none" />
+            </div>
+            <div>
+              <label for="athleteGender_${i}" class="block text-[11px] font-bold text-gray-400 mb-1">性別 *</label>
+              <select id="athleteGender_${i}" required onchange="recalculateTeamAgeGroup()" class="w-full rounded-xl bg-gray-950 border border-gray-700 px-3 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none">
+                <option value="男" ${defaultGender === '男' ? 'selected' : ''}>男 (Male)</option>
+                <option value="女" ${defaultGender === '女' ? 'selected' : ''}>女 (Female)</option>
+              </select>
+            </div>
+            <div>
+              <label for="athleteDob_${i}" class="block text-[11px] font-bold text-gray-400 mb-1">出生日期 (YYYY-MM-DD) *</label>
+              <input type="date" id="athleteDob_${i}" required min="1935-01-01" max="2009-01-02" onchange="recalculateTeamAgeGroup()" oninput="recalculateTeamAgeGroup()" class="w-full rounded-xl bg-gray-950 border border-gray-700 px-3 py-2.5 text-sm text-white focus:border-vctCyan focus:outline-none" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      recalculateTeamAgeGroup();
+    }
+
+    function recalculateTeamAgeGroup() {
+      const divKey = document.getElementById('divisionSelect').value;
+      const size = DIVISION_META[divKey].size;
+      const ages = [];
+      let allNamesFilled = true;
+
+      for (let i = 1; i <= size; i++) {
+        const dobVal = document.getElementById(`athleteDob_${i}`)?.value;
+        const nameVal = document.getElementById(`athleteName_${i}`)?.value.trim();
+        const badge = document.getElementById(`athleteAgeBadge_${i}`);
+        const age = calcAgeOnRaceDay(dobVal);
+
+        if (age !== null) {
+          badge.innerHTML = `2027.01.02 比賽當日年齡：<strong class="text-white">${age} 歲</strong>`;
+          ages.push(age);
+        } else {
+          badge.textContent = '請輸入出生日期';
+        }
+        if (!nameVal) allNamesFilled = false;
+      }
+
+      const card = document.getElementById('ageGroupResultCard');
+      const display = document.getElementById('calculatedAgeGroupDisplay');
+      const detail = document.getElementById('calculatedAgeDetailDisplay');
+      const pill = document.getElementById('ageBadgePill');
+      const consentWrap = document.getElementById('ageConsentWrapper');
+      const consentText = document.getElementById('consentGroupText');
+      const consentCheckbox = document.getElementById('ageGroupConsentCheckbox');
+
+      if (ages.length === size && allNamesFilled) {
+        const minAge = Math.min(...ages);
+        const avgAge = Math.floor(ages.reduce((a, b) => a + b, 0) / size);
+        const bracket = minAge < 18 ? '未滿18歲（不符合參賽資格）' : determineAgeBracket(avgAge);
+        currentCalculatedGroup = bracket;
+
+        card.classList.remove('border-gray-700');
+        card.classList.add('border-vctCyan');
+        display.textContent = `所屬年齡組別：${bracket}`;
+        display.className = minAge < 18
+          ? 'text-xl sm:text-2xl font-black text-red-400 mt-1'
+          : 'text-xl sm:text-2xl font-black text-vctCyan mt-1';
+        detail.textContent = `全隊平均年齡：${avgAge} 歲（各隊員比賽當日年齡：${ages.map(a => a + '歲').join('、')}）`;
+
+        pill.classList.remove('hidden');
+        consentWrap.classList.remove('hidden');
+        consentText.textContent = bracket;
+      } else {
+        currentCalculatedGroup = '';
+        card.classList.add('border-gray-700');
+        card.classList.remove('border-vctCyan');
+        if (ages.length === size && !allNamesFilled) {
+          display.textContent = '請填寫所有參賽者姓名以鎖定年齡組別';
+        } else {
+          display.textContent = `請填妥全部 ${size} 位參賽者姓名及出生日期（已完成 ${ages.length}/${size} 位）`;
+        }
+        display.className = 'text-lg sm:text-xl font-black text-amber-400 mt-1';
+        detail.textContent = '年齡組別劃分：（18至29歲）、（30至44歲）、（45至55歲）、（55歲以上）';
+        pill.classList.add('hidden');
+        consentWrap.classList.add('hidden');
+        if (consentCheckbox) consentCheckbox.checked = false;
+      }
+    }
+
+    function handleCategoryChange() {
+      renderAthleteInputs();
+      updateFeeSummary();
+    }
+
+    function updateFeeSummary() {
+      const divKey = document.getElementById('divisionSelect').value;
+      const tier = document.getElementById('priceTierSelect').value;
+      const meta = DIVISION_META[divKey];
+      const fee = tier === 'early' ? meta.early : meta.regular;
+      const tierLabel = tier === 'early' ? '早鳥優惠價' : '正價報名';
+
+      document.getElementById('selectedStandardBanner').innerHTML = `目前所選組別：<strong class="text-vctCyan">${meta.standard}</strong>`;
+      document.getElementById('totalFeeDisplay').textContent = `HK$${fee.toLocaleString()}`;
+      document.getElementById('feeBreakdownDisplay').textContent = `${meta.label} • ${tierLabel}`;
+    }
+
+    function handleReceiptPreview(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 700;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentReceiptBase64 = canvas.toDataURL('image/jpeg', 0.75);
+          document.getElementById('receiptPreviewImg').src = currentReceiptBase64;
+          document.getElementById('receiptPreviewBox').classList.remove('hidden');
+          showToast('付款截圖已載入並預覽');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('raceRegForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const divKey = document.getElementById('divisionSelect').value;
+      const meta = DIVISION_META[divKey];
+      const tier = document.getElementById('priceTierSelect').value;
+      const fee = tier === 'early' ? meta.early : meta.regular;
+      const athletes = [];
+
+      for (let i = 1; i <= meta.size; i++) {
+        const name = document.getElementById(`athleteName_${i}`).value.trim();
+        const gender = document.getElementById(`athleteGender_${i}`).value;
+        const dob = document.getElementById(`athleteDob_${i}`).value;
+        const age = calcAgeOnRaceDay(dob);
+        if (age === null || age < 18) {
+          showToast(`參賽者 ${i}（${name || '未填姓名'}）於 2027年1月2日 必須年滿 18 歲方可參賽。`, 'error');
+          return;
+        }
+        athletes.push({
+          role: i === 1 ? '隊長 / 參賽者 1' : `參賽者 ${i}`,
+          name,
+          gender,
+          dob,
+          age
+        });
+      }
+
+      // Validate team4 has at least one female participant
+      if (divKey === 'team4') {
+        const femaleCount = athletes.filter(a => a.gender === '女').length;
+        if (femaleCount < 1) {
+          showToast('四人組別規定每組至少需包含一位女參賽者，請檢查隊員性別設定。', 'error');
+          return;
+        }
+      }
+
+      if (!currentCalculatedGroup || !document.getElementById('ageGroupConsentCheckbox').checked) {
+        showToast('請先剔選知悉並同意系統計算之年齡組別。', 'error');
+        return;
+      }
+
+      const list = getRegistrations();
+      let maxNum = 0;
+      list.forEach(item => {
+        const m = String(item.id || '').match(/KT-(\d+)/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      const nextNum = String(maxNum + 1).padStart(3, '0');
+      const avgAge = Math.floor(athletes.reduce((sum, a) => sum + a.age, 0) / athletes.length);
+
+      const newRecord = {
+        id: `KT-${nextNum}`,
+        heat: '待編排波次',
+        teamName: document.getElementById('teamNameInput').value.trim(),
+        divisionKey: divKey,
+        divisionLabel: meta.label,
+        priceTier: tier === 'early' ? '早鳥優惠價' : '正價報名',
+        fee,
+        contactPhone: document.getElementById('contactPhoneInput').value.trim(),
+        ageGroup: currentCalculatedGroup,
+        ageDetail: `全隊平均年齡 ${avgAge} 歲（各隊員比賽當日年齡：${athletes.map(a => a.age + '歲').join('、')}）`,
+        ageConsentConfirmed: true,
+        athletes,
+        paymentMethod: document.getElementById('paymentMethodSelect').value,
+        paymentRef: document.getElementById('paymentRefInput').value.trim(),
+        receiptImg: currentReceiptBase64,
+        verified: false,
+        createdAt: new Date().toLocaleString('zh-HK', { hour12: false })
+      };
+
+      list.push(newRecord);
+      saveRegistrations(list);
+      showConfirmationModal(newRecord);
+      showToast(`報名提交成功！參賽編號：${newRecord.id}`);
+
+      this.reset();
+      currentReceiptBase64 = '';
+      document.getElementById('receiptPreviewBox').classList.add('hidden');
+      handleCategoryChange();
+    });
+
+    function showConfirmationModal(rec) {
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `
+        <div class="text-center space-y-2">
+          <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-black">✓ 報名資料已成功提交</div>
+          <h3 class="text-2xl font-black text-white">KT6 Hybrid 體能練習賽 電子報名確認單</h3>
+          <div class="text-xs text-vctCyan font-bold">2027年1月2日 (星期六) 5:00至9:00 (4:00開始登記)</div>
+          <div class="text-3xl font-display font-black text-vctCyan tracking-wider">${escapeHtml(rec.id)}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-gray-900 border border-gray-800 space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between"><span class="text-gray-400">隊伍名稱：</span><strong class="text-white">${escapeHtml(rec.teamName)}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-400">報名組別：</span><strong class="text-white">${escapeHtml(rec.divisionLabel)}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-400">系統計算年齡組別：</span><strong class="text-vctCyan">${escapeHtml(rec.ageGroup)}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-400">年齡組別確認：</span><strong class="text-emerald-400">✓ 已剔選知悉並同意</strong></div>
+          <div class="flex justify-between"><span class="text-gray-400">已交費用：</span><strong class="text-amber-400">HK$${Number(rec.fee).toLocaleString()}（${escapeHtml(rec.paymentMethod)}）</strong></div>
+          <div class="pt-2 border-t border-gray-800">
+            <div class="text-gray-400 mb-1">參賽隊員名單（2027-01-02 比賽當日年齡）：</div>
+            ${rec.athletes.map(a => `<div class="text-gray-200">• ${escapeHtml(a.name)}（${escapeHtml(a.gender)} / ${a.age}歲）</div>`).join('')}
+          </div>
+        </div>
+        <button type="button" onclick="closeModal()" class="w-full py-3 rounded-xl bg-vctCyan text-gray-950 font-black text-sm">完成並關閉視窗</button>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    // View Switching & Coach Admin Functions
+    function switchView(view) {
+      const regView = document.getElementById('registerView');
+      const admView = document.getElementById('adminView');
+      const regBtn = document.getElementById('tabRegBtn');
+      const admBtn = document.getElementById('tabAdminBtn');
+
+      if (view === 'register') {
+        regView.classList.remove('hidden');
+        admView.classList.add('hidden');
+        regBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-vctCyan text-gray-950 transition shadow-lg';
+        admBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700 transition flex items-center gap-1.5';
+      } else {
+        regView.classList.add('hidden');
+        admView.classList.remove('hidden');
+        admBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-vctCyan text-gray-950 transition shadow-lg flex items-center gap-1.5';
+        regBtn.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700 transition';
+        if (sessionStorage.getItem('vct_admin_logged_in') === '1') {
+          document.getElementById('adminLoginBox').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          renderAdminTable();
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function verifyAdminLogin() {
+      const input = document.getElementById('adminPasswordInput').value.trim();
+      if (input === ADMIN_PASS) {
+        sessionStorage.setItem('vct_admin_logged_in', '1');
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        renderAdminTable();
+        showToast('教練後台登入成功');
+      } else {
+        showToast('密碼錯誤，請重新輸入', 'error');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('vct_admin_logged_in');
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      showToast('已登出教練後台');
+    }
+
+    function toggleVerifyPayment(id) {
+      const list = getRegistrations();
+      const idx = list.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        list[idx].verified = !list[idx].verified;
+        saveRegistrations(list);
+        renderAdminTable();
+        showToast(list[idx].verified ? `${id} 已標記為「已確認收款」` : `${id} 已改為「待核實收款」`);
+      }
+    }
+
+    function updateHeat(id, newHeat) {
+      const list = getRegistrations();
+      const idx = list.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        list[idx].heat = newHeat.trim();
+        saveRegistrations(list);
+        showToast(`已更新 ${id} 波次`);
+      }
+    }
+
+    function previewReceiptInModal(id) {
+      const rec = getRegistrations().find(r => r.id === id);
+      if (!rec) return;
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-white">${escapeHtml(rec.id)} - ${escapeHtml(rec.teamName)} 付款截圖</h3>
+          <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-white font-bold px-2">✕</button>
+        </div>
+        <div class="text-xs text-gray-300 space-y-1">
+          <div>付款金額：<strong class="text-amber-400">HK$${Number(rec.fee).toLocaleString()}</strong>（${escapeHtml(rec.paymentMethod)}）</div>
+          <div>交易參考：<strong class="text-white">${escapeHtml(rec.paymentRef)}</strong></div>
+        </div>
+        ${rec.receiptImg ? `<img src="${rec.receiptImg}" alt="付款截圖" class="w-full rounded-xl border border-gray-700" />` : `<div class="p-8 text-center text-xs text-gray-400 bg-gray-900 rounded-xl border border-gray-800">此預設示範紀錄未附上傳圖片（新提交之報名將顯示完整收據截圖）</div>`}
+        <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-gray-800 text-white font-bold text-xs">關閉預覽</button>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function renderAdminTable() {
+      const list = getRegistrations();
+      const keyword = (document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+      const divFilter = document.getElementById('adminDivisionFilter')?.value || 'all';
+      const ageFilter = document.getElementById('adminAgeGroupFilter')?.value || 'all';
+
+      const totalAthletes = list.reduce((sum, r) => sum + r.athletes.length, 0);
+      const verifiedCount = list.filter(r => r.verified).length;
+      const totalRevenue = list.reduce((sum, r) => sum + Number(r.fee || 0), 0);
+
+      document.getElementById('statTotalTeams').textContent = `${list.length} 隊`;
+      document.getElementById('statTotalAthletes').textContent = `${totalAthletes} 人`;
+      document.getElementById('statVerifiedCount').textContent = `${verifiedCount} / ${list.length}`;
+      document.getElementById('statTotalRevenue').textContent = `HK$${totalRevenue.toLocaleString()}`;
+
+      const filtered = list.filter(r => {
+        if (divFilter === 'doubles' && !r.divisionKey.startsWith('doubles')) return false;
+        if (divFilter === 'team4' && !r.divisionKey.startsWith('team4')) return false;
+        if (ageFilter !== 'all' && r.ageGroup !== ageFilter) return false;
+        if (!keyword) return true;
+        const athleteStr = r.athletes.map(a => a.name).join(' ').toLowerCase();
+        return r.id.toLowerCase().includes(keyword) ||
+               r.teamName.toLowerCase().includes(keyword) ||
+               r.contactPhone.includes(keyword) ||
+               athleteStr.includes(keyword);
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500 text-sm">暫無符合篩選條件的報名資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-gray-900/50">
+          <td class="p-3.5 align-top">
+            <div class="font-display font-black text-vctCyan text-base">${escapeHtml(r.id)}</div>
+            <input type="text" value="${escapeHtml(r.heat)}" onchange="updateHeat('${escapeHtml(r.id)}', this.value)" class="mt-1 w-28 rounded bg-gray-900 border border-gray-700 px-2 py-1 text-[11px] text-gray-200" />
+          </td>
+          <td class="p-3.5 align-top">
+            <div class="font-bold text-white">${escapeHtml(r.teamName)}</div>
+            <div class="text-xs text-gray-400 mt-0.5">${escapeHtml(r.divisionLabel)}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">WhatsApp: ${escapeHtml(r.contactPhone)}</div>
+          </td>
+          <td class="p-3.5 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-vctCyan/15 border border-vctCyan/40 text-vctCyan font-bold text-xs">
+              ${escapeHtml(r.ageGroup)}
+            </span>
+            <div class="text-[11px] text-gray-400 mt-1 max-w-[200px]">${escapeHtml(r.ageDetail)}</div>
+            <div class="text-[11px] text-emerald-400 mt-0.5">✓ 已剔選同意組別</div>
+          </td>
+          <td class="p-3.5 align-top space-y-1">
+            ${r.athletes.map(a => `
+              <div class="text-xs text-gray-200">
+                <strong class="text-white">${escapeHtml(a.name)}</strong> <span class="text-gray-400">(${escapeHtml(a.gender)} • ${escapeHtml(a.dob)} • ${a.age}歲)</span>
+              </div>
+            `).join('')}
+          </td>
+          <td class="p-3.5 align-top">
+            <div class="font-black text-amber-400">HK$${Number(r.fee).toLocaleString()}</div>
+            <div class="text-[11px] text-gray-400">${escapeHtml(r.paymentMethod)} (${escapeHtml(r.paymentRef)})</div>
+            <button type="button" onclick="previewReceiptInModal('${escapeHtml(r.id)}')" class="mt-1.5 px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-[11px] text-vctCyan font-bold border border-gray-700">
+              檢視截圖
+            </button>
+          </td>
+          <td class="p-3.5 align-top text-right">
+            <button type="button" onclick="toggleVerifyPayment('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-black transition ${r.verified ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' : 'bg-amber-500/20 text-amber-300 border border-amber-500/50'}">
+              ${r.verified ? '✓ 已確認收款' : '待核實收款'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportRaceExcel() {
+      const list = getRegistrations();
+      if (list.length === 0) {
+        showToast('目前沒有可匯出的報名資料', 'error');
+        return;
+      }
+      const rows = list.map(r => {
+        const a1 = r.athletes[0] || {};
+        const a2 = r.athletes[1] || {};
+        const a3 = r.athletes[2] || {};
+        const a4 = r.athletes[3] || {};
+        return {
+          '參賽編號': r.id,
+          '當日簽到 (Check-in)': '',
+          '起跑波次 (Heat)': r.heat,
+          '隊伍名稱': r.teamName,
+          '報名組別': r.divisionLabel,
+          '系統計算年齡組別': r.ageGroup,
+          '已同意年齡組別': r.ageConsentConfirmed ? '是' : '否',
+          '年齡明細 (2027-01-02)': r.ageDetail,
+          '聯絡電話': r.contactPhone,
+          '隊員1姓名': a1.name || '',
+          '隊員1性別/年齡': a1.name ? `${a1.gender}/${a1.age}歲` : '',
+          '隊員2姓名': a2.name || '',
+          '隊員2性別/年齡': a2.name ? `${a2.gender}/${a2.age}歲` : '',
+          '隊員3姓名': a3.name || '',
+          '隊員3性別/年齡': a3.name ? `${a3.gender}/${a3.age}歲` : '',
+          '隊員4姓名': a4.name || '',
+          '隊員4性別/年齡': a4.name ? `${a4.gender}/${a4.age}歲` : '',
+          '已交費用 (HKD)': r.fee,
+          '收款狀態': r.verified ? '已確認收款' : '待核實',
+          '交易參考': `${r.paymentMethod} (${r.paymentRef})`,
+          '起步時間 (Start)': '',
+          '罰時/備註': '',
+          '衝線時間 (Finish)': '',
+          '總成績 (Net Time)': '',
+          '年齡組別排名': ''
+        };
+      });
+
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'KT6_Hybrid_當日登記及計時總表');
+        XLSX.writeFile(wb, 'KT6_Hybrid_20270102_登記及計時表.xlsx');
+        showToast('已成功匯出 Excel (.xlsx)！');
+      } else {
+        const headers = Object.keys(rows[0]);
+        const csv = [
+          headers.join(','),
+          ...rows.map(row => headers.map(h => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(','))
+        ].join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'KT6_Hybrid_20270102_登記及計時表.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV 表格！');
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      updateBadgeCount();
+      handleCategoryChange();
+    });
+  </script>
+</body>
+</html>
