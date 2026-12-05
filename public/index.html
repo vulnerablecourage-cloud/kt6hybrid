@@ -369,6 +369,37 @@
             </div>
           </div>
         </div>
+        <!-- 必剔聲明區塊 -->
+<div id="consent-declarations" class="space-y-3 my-4 p-4 rounded-xl border border-slate-700 bg-slate-900/60 text-sm text-slate-200">
+  <label class="flex items-start gap-3 cursor-pointer">
+    <input
+      type="checkbox"
+      id="picsConsent"
+      name="picsConsent"
+      required
+      class="mt-1 h-4 w-4 shrink-0 rounded border-slate-500 text-cyan-400 focus:ring-cyan-400"
+    />
+    <span class="leading-relaxed">
+      <strong class="text-white">個人資料蒐集聲明：</strong>
+      本人同意所填報之參賽者姓名、性別、出生日期、聯絡電話、緊急聯絡人資料及付款截圖，僅用於 <strong>KT6 Hybrid 體能練習賽 (2027.01.02)</strong> 之報名核實、分組編排、起跑波次安排、現場簽到、成績紀錄及緊急聯絡。除主辦單位 <strong>VC Training</strong> 及其授權工作人員於執行上述賽事及對數用途外，資料不會向無關第三方披露，並將於賽事及帳目核對完成後按需要適時清理。
+    </span>
+  </label>
+
+  <label class="flex items-start gap-3 cursor-pointer">
+    <input
+      type="checkbox"
+      id="healthConsent"
+      name="healthConsent"
+      required
+      class="mt-1 h-4 w-4 shrink-0 rounded border-slate-500 text-cyan-400 focus:ring-cyan-400"
+    />
+    <span class="leading-relaxed">
+      <strong class="text-white">健康狀況及參賽風險聲明：</strong>
+      本人確認已充分了解 <strong>KT6 Hybrid 體能練習賽</strong> 屬高強度體能運動，並已自行評估自身及同隊參賽者之健康與體能狀況，確認適合參與是次賽事。本人聲明並無醫生建議避免劇烈運動之健康風險；如比賽期間或前後感到任何不適，將立即停止運動及尋求協助，並同意自行承擔相關運動風險。
+    </span>
+  </label>
+</div>
+
 
         <button type="submit" id="submitRegBtn" class="w-full py-4 rounded-2xl bg-vctCyan text-gray-950 font-black text-base sm:text-lg hover:brightness-110 transition cyan-glow disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="fa-solid fa-paper-plane mr-2"></i>確認提交 KT6 Hybrid 體能練習賽 隊伍報名表
